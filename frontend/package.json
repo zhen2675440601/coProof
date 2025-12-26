@@ -12,7 +12,7 @@
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "axios": "^1.6.0",
-    "react-filepond": "^8.0.0",
+    "react-filepond": "^7.1.0",
     "filepond": "^4.30.0",
     "filepond-plugin-image-preview": "^4.6.0",
     "filepond-plugin-file-validate-type": "^1.2.0",

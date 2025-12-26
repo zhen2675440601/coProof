@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional, Dict, Any
 from enum import Enum
 
@@ -13,6 +13,9 @@ class ModelProvider(str, Enum):
 
 
 class ModelConfig(BaseModel):
+    model_config = ConfigDict(
+        protected_namespaces=()
+    )
     provider: ModelProvider
     model_name: str
     api_key: Optional[str] = None
@@ -58,11 +61,11 @@ class AnalysisResult(BaseModel):
 class TextAnalysisRequest(BaseModel):
     input_method: InputMethod
     text: Optional[str] = None
-    model_config: ModelConfig
+    model: ModelConfig
 
 
 class FileAnalysisRequest(BaseModel):
-    model_config: ModelConfig
+    model: ModelConfig
 
 
 class AnalysisResponse(BaseModel):

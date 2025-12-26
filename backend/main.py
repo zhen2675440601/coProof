@@ -52,6 +52,31 @@ async def analyze_text(request: TextAnalysisRequest):
         if not request.text:
             raise HTTPException(status_code=400, detail="Text content is required")
         
+        # 调试信息：打印model_config的类型和内容
+        print(f"DEBUG: model_config type = {type(request.model)}")
+        print(f"DEBUG: model_config = {request.model}")
+        if hasattr(request.model, 'provider'):
+            print(f"DEBUG: provider = {request.model.provider}")
+        
+        # 如果请求中没有提供api_key，尝试从环境变量/配置中获取
+        if not request.model.api_key:
+            if request.model.provider == ModelProvider.OPENAI:
+                request.model.api_key = settings.openai_api_key
+                if not request.model.base_url:
+                    request.model.base_url = settings.openai_base_url
+            elif request.model.provider == ModelProvider.ANTHROPIC:
+                request.model.api_key = settings.anthropic_api_key
+            elif request.model.provider == ModelProvider.ZHIPUAI:
+                request.model.api_key = settings.zhipuai_api_key
+            elif request.model.provider == ModelProvider.DASHSCOPE:
+                request.model.api_key = settings.dashscope_api_key
+            elif request.model.provider == ModelProvider.QIANFAN:
+                # 百度千帆比较特殊，需要access_key和secret_key
+                # 这里我们假设api_key可能包含access_key，base_url可能包含secret_key
+                # 或者我们需要修改ModelConfig结构来支持更多字段
+                # 暂时简单处理，如果未提供，尝试从配置获取
+                pass
+
         cleaned_text = text_processor.clean_text(request.text)
         pages_data = text_processor.paginate_text(cleaned_text, settings.page_size)
         
@@ -60,7 +85,7 @@ async def analyze_text(request: TextAnalysisRequest):
             page_analysis = await analysis_service.analyze_page(
                 page_data["content"],
                 page_data["page_number"],
-                request.model_config
+                request.model  # 这里传递的是ModelConfig对象，不是字典
             )
             pages.append(page_analysis)
         
@@ -83,6 +108,8 @@ async def analyze_text(request: TextAnalysisRequest):
         )
     
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -189,4 +216,7 @@ async def get_providers():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    uvicorn.run(app, host="localhost", port=8000)
+
+
+

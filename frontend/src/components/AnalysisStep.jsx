@@ -25,7 +25,7 @@ export default function AnalysisStep({ inputMethod, textContent, file, modelConf
           body: JSON.stringify({
             input_method: inputMethod,
             text: textContent,
-            model_config: {
+            model: {
               provider: modelConfig.provider,
               model_name: modelConfig.modelName,
               api_key: modelConfig.apiKey || null,
